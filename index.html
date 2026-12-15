@@ -152,8 +152,8 @@ html[data-theme="light"] .floor-slab{background:linear-gradient(115deg,#fff,#eef
   background:linear-gradient(145deg,#1b3760,#0f2342);border:1px solid var(--line2);font-weight:800;font-size:17px;color:#cfe2ff}
 .floor-slab.open .slab-num{background:linear-gradient(145deg,#ffc65c,#ef9312);color:#26190a;border-color:transparent;
   box-shadow:0 10px 24px -10px rgba(255,176,46,.9)}
-.slab-t b{display:block;font-size:15px;letter-spacing:.2px}
-.slab-t span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+.slab-t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;letter-spacing:.2px}
+.slab-t span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px;color:var(--muted);margin-top:3px}
 .slab-r{position:relative;z-index:2;display:flex;align-items:center;gap:10px}
 .chip{font-size:10.5px;padding:4px 9px;border-radius:20px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .chip.live{color:#1c1204;background:linear-gradient(145deg,#ffc65c,#f0a022);border-color:transparent;font-weight:800}
@@ -386,6 +386,8 @@ html[data-theme="light"] .sc .vig{box-shadow:inset 0 -50px 70px -40px rgba(10,30
   .side{display:none}
   .modal{width:94vw;padding:16px}
   .grid2{grid-template-columns:1fr}
+  .floor-slab{grid-template-columns:1fr;gap:10px;padding:14px}
+  .slab-r{flex-wrap:wrap;gap:6px}
 }
 </style>
 </head>
@@ -393,8 +395,8 @@ html[data-theme="light"] .sc .vig{box-shadow:inset 0 -50px 70px -40px rgba(10,30
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <div class="mark">L</div>
-      <div><b>LOOP</b><span id="brandSub">المبنى الافتراضي</span></div>
+      <div class="mark">H</div>
+      <div><b>حورس</b><span id="brandSub">المبنى الافتراضي</span></div>
     </div>
     <div class="crumbs" id="crumbs"></div>
     <div class="spacer"></div>
@@ -419,7 +421,7 @@ html[data-theme="light"] .sc .vig{box-shadow:inset 0 -50px 70px -40px rgba(10,30
    Data model below is the only thing to swap for real data later:
    every person has workflowId, every task has taskId.
    ============================================================ */
-const LS_KEY = 'loop_building_v1';
+const LS_KEY = 'horus_building_v2';
 
 const T = {
   building:{ar:'المبنى',en:'Building'},
@@ -470,14 +472,16 @@ const T = {
   reset:{ar:'مسح البيانات',en:'Reset data'},
   export:{ar:'نسخة JSON',en:'Export JSON'},
   import:{ar:'استيراد JSON',en:'Import JSON'},
-  teamOf:{ar:'فريق الدور الأول',en:'Floor 1 team'},
-  tasksOf:{ar:'مهام الدور الأول',en:'Floor 1 tasks'},
+  teamOf:{ar:'فريق الدور',en:'Floor team'},
+  tasksOf:{ar:'مهام الدور',en:'Floor tasks'},
   boardHint:{ar:'اسحب الكارت بين الأعمدة لتغيير الحالة',en:'Drag a card between columns to change status'},
-  bHint:{ar:'دور واحد شغال، والباقي مستني دوره',en:'One floor is live. The rest wait their turn'},
-  f1sub:{ar:'لوب — أنظمة التيار الخفيف: مشاريع، صيانة، مشتريات، حسابات، عملاء',en:'LOOP — low-current systems: projects, maintenance, procurement, finance, clients'},
+  bHint:{ar:'تلات أدوار شغالة، والرابع لسه بيتولد',en:'Three floors are live. The fourth is still forming.'},
+  floorSub:{ar:'',en:''},
   editHint:{ar:'غيّر الأسماء وحدد مكان الربط الحقيقي (n8n / backend)',en:'Rename things and point each slot at its real workflow'},
   workflowNote:{ar:'كل شخصية ومهمة ليها مكان فاضي للـ workflowId/taskId — استبدل البيانات التجريبية بعدين.',en:'Every person and task has a slot for workflowId/taskId. Swap the demo data when the real ones are ready.'},
-  roomTypes:{reception:{ar:'استقبال',en:'Reception'},manager:{ar:'مكتب المدير',en:'Manager office'},meeting:{ar:'اجتماعات',en:'Meeting room'},workspace:{ar:'مساحة عمل',en:'Workspace'},kitchen:{ar:'مطبخ',en:'Kitchen'},data:{ar:'بيانات',en:'Data room'}},
+  roomTypes:{reception:{ar:'استقبال',en:'Reception'},manager:{ar:'مكتب المدير',en:'Manager office'},meeting:{ar:'اجتماعات',en:'Meeting room'},workspace:{ar:'مساحة عمل',en:'Workspace'},kitchen:{ar:'مطبخ',en:'Kitchen'},data:{ar:'بيانات',en:'Data room'},
+    flow:{ar:'بناء الوركفلوز',en:'Workflow build'},monitor:{ar:'رصد المشاريع',en:'Project scouting'},comms:{ar:'التواصل مع الشركات',en:'Company outreach'},delivery:{ar:'التسليم والدعم',en:'Delivery & support'},agents:{ar:'غرفة الوكلاء',en:'Agents room'},
+    ytscript:{ar:'كتابة السكريبت',en:'Script writing'},ytedit:{ar:'المونتاج',en:'Editing'},ytvoice:{ar:'الصوت',en:'Voice'},ytdesign:{ar:'التصميم والثامبنيل',en:'Design & thumbnail'},ytpublish:{ar:'النشر والتحليل',en:'Publishing & analytics'}},
   empty:{ar:'مفيش حاجة هنا لسه',en:'Nothing here yet'},
   confirmDel:{ar:'متأكد من الحذف؟',en:'Delete this?'},
   delPerson:{ar:'حذف الشخصية',en:'Delete person'},
@@ -485,51 +489,77 @@ const T = {
 };
 
 const DEFAULT_STATE = {
-  lang:'ar', theme:'dark', screen:'building', sel:{type:'person', id:'p1'},
+  lang:'ar', theme:'dark', screen:'building', cur:'f1', sel:{type:'person', id:'p8'},
   building:{ name:{ar:'حورس',en:'Horus'},
     tagline:{ar:'كل دور شركة، وكل دور له مكتبه وفريقه وبياناته.',en:'Every floor is a company, with its own office, team and data.'} },
   floors:[
-    { id:'f1', num:1, code:'LOOP', open:true,
-      name:{ar:'لوب — أنظمة التيار الخفيف',en:'LOOP — Low-Current Systems'},
-      desc:{ar:'الدور الشغال: مشاريع التركيب، الصيانة، المشتريات، الحسابات، وخدمة العملاء.',en:'The live floor: installations, maintenance, procurement, finance and client care.'},
+    { id:'f1', num:1, code:'AUTO', open:true,
+      name:{ar:'الأتمتة — الذكاء الاصطناعي',en:'AI Automation'},
+      desc:{ar:'المصنع: بيبني الوركفلوز لباقي الأدوار، وبيرصد المشاريع الخارجية.',en:'The factory: builds the workflows every other floor runs on, and scouts outside projects.'},
       rooms:[
-        {id:'r1', type:'reception', name:{ar:'الاستقبال',en:'Reception'}, workflowId:''},
-        {id:'r2', type:'manager',   name:{ar:'مكتب المدير',en:'Manager office'}, workflowId:'wf-loop-gm-001'},
-        {id:'r3', type:'meeting',   name:{ar:'غرفة الاجتماعات',en:'Meeting room'}, workflowId:''},
-        {id:'r4', type:'workspace', name:{ar:'مساحة العمل',en:'Workspace'}, workflowId:''},
-        {id:'r5', type:'kitchen',   name:{ar:'المطبخ',en:'Kitchen'}, workflowId:''},
-        {id:'r6', type:'data',      name:{ar:'غرفة البيانات',en:'Data room'}, workflowId:'wf-loop-data-001'}
+        {id:'a1', type:'flow',     name:{ar:'بناء الوركفلوز (n8n)',en:'Workflow build (n8n)'}, workflowId:'wf-auto-build-001', img:'assets/rooms/auto-flow.webp'},
+        {id:'a2', type:'monitor',  name:{ar:'رصد المشاريع',en:'Project scouting'}, workflowId:'wf-auto-scout-001', img:'assets/rooms/auto-monitor.webp'},
+        {id:'a3', type:'comms',    name:{ar:'التواصل مع الشركات',en:'Company outreach'}, workflowId:'', img:'assets/rooms/auto-comms.webp'},
+        {id:'a4', type:'delivery', name:{ar:'التسليم والدعم',en:'Delivery & support'}, workflowId:'', img:'assets/rooms/auto-delivery.webp'},
+        {id:'a5', type:'agents',   name:{ar:'غرفة الوكلاء',en:'Agents room'}, workflowId:'wf-auto-agents-001', img:'assets/rooms/auto-agents.webp'},
+        {id:'a6', type:'meeting',  name:{ar:'غرفة الاجتماعات',en:'Meeting room'}, workflowId:'', img:'assets/rooms/auto-meeting.webp'}
       ],
       tasks:[
-        {id:'t1', status:'todo',  assignee:'p5', due:'2026-12-17', taskId:'n8n-task-quote-1042',
+        {id:'t1', status:'doing', assignee:'p8', due:'2026-12-17', taskId:'n8n-scout-001',
+         title:{ar:'بناء workflow رصد المشاريع على منصات الفريلانس',en:'Build the project-scouting workflow across freelance platforms'}},
+        {id:'t2', status:'todo',  assignee:'p8', due:'2026-12-18', taskId:'',
+         title:{ar:'توسيع الرصد لخمس منصات جديدة',en:'Extend scouting to five more platforms'}},
+        {id:'t3', status:'doing', assignee:'p9', due:'2026-12-19', taskId:'n8n-offer-002',
+         title:{ar:'workflow تجهيز العروض التلقائية',en:'Automated proposal workflow'}},
+        {id:'t4', status:'todo',  assignee:'p9', due:'2026-12-20', taskId:'',
+         title:{ar:'قالب عرض سعر لخدمات الأتمتة',en:'Proposal template for automation services'}},
+        {id:'t5', status:'doing', assignee:'p10', due:'2026-12-18', taskId:'n8n-inst-003',
+         title:{ar:'ربط تذكير الأقساط بجوجل شيت',en:'Wire installment reminders to the Google sheet'}},
+        {id:'t6', status:'done',  assignee:'p6', due:'2026-12-13', taskId:'n8n-care-001',
+         title:{ar:'workflow الرد على استفسارات العملاء',en:'Client enquiry reply workflow'}},
+        {id:'t7', status:'done',  assignee:'p10', due:'2026-12-12', taskId:'',
+         title:{ar:'اختبار تذكير الأقساط على عميل تجريبي',en:'Test installment reminders on a trial client'}}
+      ]},
+    { id:'f2', num:2, code:'YT', open:true,
+      name:{ar:'قناة اليوتيوب',en:'YouTube channel'},
+      desc:{ar:'محتوى أطفال تعليمي: سكريبت، مونتاج، صوت، تصميم، نشر — محتاجة موافقتك بس.',en:'Kids educational content: script, edit, voice, design, publishing — needs your approval only.'},
+      rooms:[
+        {id:'y1', type:'ytscript',  name:{ar:'كتابة السكريبت',en:'Script writing'}, workflowId:'', img:'assets/rooms/yt-script.webp'},
+        {id:'y2', type:'ytedit',    name:{ar:'المونتاج',en:'Editing'}, workflowId:'', img:'assets/rooms/yt-edit.webp'},
+        {id:'y3', type:'ytvoice',   name:{ar:'الصوت والتعليق',en:'Voice'}, workflowId:'', img:'assets/rooms/yt-voice.webp'},
+        {id:'y4', type:'ytdesign',  name:{ar:'التصميم والثامبنيل',en:'Design & thumbnail'}, workflowId:'', img:'assets/rooms/yt-design.webp'},
+        {id:'y5', type:'ytpublish', name:{ar:'النشر والتحليل',en:'Publishing & analytics'}, workflowId:'', img:'assets/rooms/yt-publish.webp'}
+      ],
+      tasks:[] },
+    { id:'f3', num:3, code:'LOOP', open:true,
+      name:{ar:'لوب — أنظمة التيار الخفيف',en:'LOOP — Low-Current Systems'},
+      desc:{ar:'الدور اللي بيدمج البشري مع الذكاء: مشاريع التركيب، الصيانة، المشتريات، الحسابات، وخدمة العملاء.',en:'Where people and AI work together: installations, maintenance, procurement, finance and client care.'},
+      rooms:[
+        {id:'r1', type:'reception', name:{ar:'الاستقبال',en:'Reception'}, workflowId:'', img:'assets/rooms/reception.webp'},
+        {id:'r2', type:'manager',   name:{ar:'مكتب المدير',en:'Manager office'}, workflowId:'wf-loop-gm-001', img:'assets/rooms/manager.webp'},
+        {id:'r3', type:'meeting',   name:{ar:'غرفة الاجتماعات',en:'Meeting room'}, workflowId:'', img:'assets/rooms/meeting.webp'},
+        {id:'r4', type:'workspace', name:{ar:'مساحة العمل',en:'Workspace'}, workflowId:'', img:'assets/rooms/workspace.webp'},
+        {id:'r5', type:'kitchen',   name:{ar:'المطبخ',en:'Kitchen'}, workflowId:'', img:'assets/rooms/kitchen.webp'},
+        {id:'r6', type:'data',      name:{ar:'غرفة البيانات',en:'Data room'}, workflowId:'wf-loop-data-001', img:'assets/rooms/data.webp'}
+      ],
+      tasks:[
+        {id:'t8', status:'todo',  assignee:'p5', due:'2026-12-17', taskId:'n8n-task-quote-1042',
          title:{ar:'مراجعة عرض سعر مشروع فيلا الشيخ زايد',en:'Review quote for Sheikh Zayed villa project'}},
-        {id:'t2', status:'todo',  assignee:'p5', due:'2026-12-18', taskId:'',
+        {id:'t9', status:'todo',  assignee:'p5', due:'2026-12-18', taskId:'',
          title:{ar:'تجميع أوامر شراء كابلات الأسبوع',en:'Consolidate this week cable purchase orders'}},
-        {id:'t3', status:'todo',  assignee:'p3', due:'2026-12-16', taskId:'n8n-task-visit-887',
+        {id:'t10', status:'todo', assignee:'p3', due:'2026-12-16', taskId:'n8n-task-visit-887',
          title:{ar:'زيارة صيانة — برج النيل، الدور ٧',en:'Maintenance visit — Nile Tower, floor 7'}},
-        {id:'t4', status:'doing', assignee:'p2', due:'2026-12-17', taskId:'n8n-task-install-331',
+        {id:'t11', status:'doing', assignee:'p2', due:'2026-12-17', taskId:'n8n-task-install-331',
          title:{ar:'تركيب نظام إنتركم — عيادة د. سامي',en:'Install intercom system — Dr. Samy clinic'}},
-        {id:'t5', status:'doing', assignee:'p4', due:'2026-12-19', taskId:'',
+        {id:'t12', status:'doing', assignee:'p4', due:'2026-12-19', taskId:'',
          title:{ar:'مطابقة فواتير نوفمبر مع كشف البنك',en:'Reconcile November invoices with bank statement'}},
-        {id:'t6', status:'doing', assignee:'p6', due:'2026-12-16', taskId:'n8n-task-client-77',
+        {id:'t13', status:'doing', assignee:'p7', due:'2026-12-16', taskId:'n8n-task-client-77',
          title:{ar:'متابعة عميل: تسليم لوحة التحكم',en:'Client follow-up: dashboard handover'}},
-        {id:'t7', status:'doing', assignee:'p4', due:'2026-12-20', taskId:'',
-         title:{ar:'تجهيز تقرير الإيرادات الشهري',en:'Prepare monthly revenue report'}},
-        {id:'t8', status:'done',  assignee:'p2', due:'2026-12-12', taskId:'n8n-task-install-322',
+        {id:'t14', status:'done',  assignee:'p2', due:'2026-12-12', taskId:'n8n-task-install-322',
          title:{ar:'تسليم غرفة سيرفرات — مول الجولف',en:'Server room handover — Golf Mall'}},
-        {id:'t9', status:'done',  assignee:'p6', due:'2026-12-11', taskId:'',
-         title:{ar:'رد على شكوى عميل — كاميرا المدخل',en:'Resolve client complaint — entrance camera'}},
-        {id:'t10', status:'done', assignee:'p1', due:'2026-12-10', taskId:'',
+        {id:'t15', status:'done',  assignee:'p1', due:'2026-12-10', taskId:'',
          title:{ar:'اعتماد عقد الصيانة السنوي',en:'Approve annual maintenance contract'}}
       ]},
-    { id:'f2', num:2, code:'YT', open:false,
-      name:{ar:'قناة اليوتيوب',en:'YouTube channel'},
-      desc:{ar:'سكريبتات، مونتاج، موديلات، وجدول نشر.',en:'Scripts, editing, models and the publishing schedule.'},
-      rooms:[], tasks:[] },
-    { id:'f3', num:3, code:'N8N', open:false,
-      name:{ar:'وكلاء n8n',en:'n8n agents'},
-      desc:{ar:'workflows للتسويق والتواصل مع العملاء والصيانة.',en:'Workflows for marketing, client outreach and maintenance.'},
-      rooms:[], tasks:[] },
     { id:'f4', num:4, code:'IDEA', open:false,
       name:{ar:'أفكار جديدة',en:'New ideas'},
       desc:{ar:'مساحة للتجارب والمشاريع اللي لسه بتتولد.',en:'A space for experiments and half-formed projects.'},
@@ -546,19 +576,18 @@ const DEFAULT_STATE = {
       av:{skin:'#ecc39c',hair:'#2a1c14',hairColor:'#2a1c14',style:'bun',beard:'none',glasses:true,shirt:'#3d4d7a',bg:'#2a3560'}},
     {id:'p5', room:'r5', kind:'human', name:{ar:'كريم العدل',en:'Karim El-Adl'}, role:{ar:'مسؤول مشتريات',en:'Procurement Officer'}, workflowId:'',
       av:{skin:'#d3a077',hair:'#221912',hairColor:'#221912',style:'curly',beard:'full',glasses:false,shirt:'#7c3f5e',bg:'#4a2136'}},
-    {id:'p6', room:'r1', kind:'agent', name:{ar:'KAREN',en:'KAREN'}, role:{ar:'وكيل العملاء',en:'Client Agent'}, workflowId:'', wfPending:true,
+    {id:'p6', room:'a4', kind:'agent', name:{ar:'KAREN',en:'KAREN'}, role:{ar:'وكيل العملاء',en:'Client Agent'}, workflowId:'', wfPending:true,
       av:{skin:'#e8bd93',hair:'#20140f',hairColor:'#20140f',style:'hijab',hijab:'#8d2f45',beard:'none',glasses:false,shirt:'#7d2a3d',bg:'#4a1626',headset:true}},
     {id:'p7', room:'r3', kind:'human', name:{ar:'سلمى رشدي',en:'Salma Roshdy'}, role:{ar:'منسقة مشاريع',en:'Project Coordinator'}, workflowId:'wf-agent-pm',
       av:{skin:'#e6b78e',hair:'#2b1a10',hairColor:'#2b1a10',style:'long',beard:'none',glasses:false,shirt:'#2b5d7a',bg:'#1a3d54'}},
-    {id:'p8', room:'r6', kind:'agent', name:{ar:'JARVIS',en:'JARVIS'}, role:{ar:'وكيل رصد المشاريع',en:'Project Monitoring Agent'}, workflowId:'', wfPending:true,
+    {id:'p8', room:'a2', kind:'agent', name:{ar:'JARVIS',en:'JARVIS'}, role:{ar:'وكيل رصد المشاريع',en:'Project Monitoring Agent'}, workflowId:'', wfPending:true,
       av:{skin:'#d5a171',hair:'#171310',hairColor:'#171310',style:'curly',beard:'stubble',glasses:true,shirt:'#4b6b3a',bg:'#2c3f22'}},
-    {id:'p9', room:'r2', kind:'agent', name:{ar:'FRIDAY',en:'FRIDAY'}, role:{ar:'وكيل العروض',en:'Proposals Agent'}, workflowId:'', wfPending:true,
+    {id:'p9', room:'a3', kind:'agent', name:{ar:'FRIDAY',en:'FRIDAY'}, role:{ar:'وكيل العروض والتواصل',en:'Proposals Agent'}, workflowId:'', wfPending:true,
       av:{skin:'#e8c39e',hair:'#3a2418',hairColor:'#3a2418',style:'bun',beard:'none',glasses:true,shirt:'#8a6a2f',bg:'#4a3a12'}},
-    {id:'p10', room:'r4', kind:'agent', name:{ar:'EDITH',en:'EDITH'}, role:{ar:'وكيل الأقساط',en:'Installments Agent'}, workflowId:'', wfPending:true,
+    {id:'p10', room:'a5', kind:'agent', name:{ar:'EDITH',en:'EDITH'}, role:{ar:'وكيل الأقساط',en:'Installments Agent'}, workflowId:'', wfPending:true,
       av:{skin:'#d9a97c',hair:'#241812',hairColor:'#241812',style:'long',beard:'none',glasses:true,shirt:'#2f5f5a',bg:'#173c38'}}
   ]
 };
-
 let state = load();
 function load(){
   try{
@@ -573,9 +602,12 @@ function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catc
 function tx(o){ return o ? (o[state.lang] || o.ar || o.en || '') : ''; }
 function T_(k){ return tx(T[k]); }
 function uid(p){ return p + Math.random().toString(36).slice(2,8); }
-function floor1(){ return state.floors.find(f=>f.id==='f1'); }
+function floor1(){ return state.floors.find(f=>f.id===state.cur) || state.floors.find(f=>f.open) || state.floors[0]; }
+function allRooms(){ return state.floors.reduce((a,f)=>a.concat(f.rooms||[]),[]); }
+function allTasks(){ return state.floors.reduce((a,f)=>a.concat(f.tasks||[]),[]); }
+function peopleInFloor(f){ return state.people.filter(p=>(f.rooms||[]).some(r=>r.id===p.room)); }
 function person(id){ return state.people.find(p=>p.id===id); }
-function roomById(id){ return (floor1().rooms||[]).find(r=>r.id===id); }
+function roomById(id){ return allRooms().find(r=>r.id===id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 function toast(msg){
@@ -783,7 +815,17 @@ const POS = {
   meeting:[[26,44],[50,38],[74,44],[20,84],[80,84]],
   workspace:[[22,30],[78,30],[24,58],[76,58],[50,26],[10,80]],
   kitchen:[[34,36],[66,36],[20,78]],
-  data:[[50,34],[16,26],[84,26]]
+  data:[[50,34],[16,26],[84,26]],
+  flow:[[22,30],[50,26],[78,30],[30,54],[70,54]],
+  monitor:[[26,28],[52,24],[78,28]],
+  comms:[[24,32],[50,26],[76,32]],
+  delivery:[[28,30],[56,26],[76,36]],
+  agents:[[18,26],[38,24],[58,26],[78,24],[50,52]],
+  ytscript:[[30,28],[62,26]],
+  ytedit:[[24,30],[50,26],[76,30]],
+  ytvoice:[[30,30],[64,26]],
+  ytdesign:[[26,28],[60,30]],
+  ytpublish:[[24,26],[52,24],[78,26]]
 };
 /* room photos (3D renders). If a file is missing the old SVG diorama stays as fallback. */
 const ROOMPHOTO = {
@@ -798,6 +840,7 @@ function scene(room, big){
   const ppl = state.people.filter(p=>p.room===room.id);
   const pos = POS[room.type] || POS.workspace;
   const art = (ROOMSVG[room.type] || ROOMSVG.workspace)();
+  const photo = room.img || ROOMPHOTO[room.type];
   return `<div class="sc ${big?'big':''}">
     <svg class="scsvg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
       <rect width="320" height="200" fill="url(#gWall)"/>
@@ -811,7 +854,7 @@ function scene(room, big){
       <g opacity=".9"><rect x="96" y="6" width="52" height="3.4" rx="1.7" fill="#fff"/><rect x="176" y="6" width="52" height="3.4" rx="1.7" fill="#fff"/></g>
       ${art}
     </svg>
-    ${ROOMPHOTO[room.type]?`<img class="scimg" src="${ROOMPHOTO[room.type]}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}
+    ${photo?`<img class="scimg" src="${photo}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}
     <div class="vig"></div>
     ${ppl.map((p,i)=>pchip(p,pos[i%pos.length])).join('')}
   </div>`;
@@ -836,15 +879,16 @@ function railHTML(){
       <svg viewBox="0 0 24 24">${icon}</svg><span>${esc(T_(label))}</span>
       ${cnt?`<span class="cnt">${cnt}</span>`:''}
     </button>`).join('') +
-    `<div class="grp">${esc(T_('building'))} · LOOP</div>
-     <div class="floors-mini" style="padding:2px 10px 8px;font-size:10.5px;color:var(--dim);line-height:1.7">
-       ${state.floors.map(f=>`<div style="display:flex;align-items:center;gap:6px;margin:3px 0;${f.open?'color:var(--accent)':'opacity:.55'}">
-        <span style="width:16px;text-align:center;font-weight:700">${f.num}</span>${esc(tx(f.name))}${f.open?'':' · '+esc(T_('soon'))}</div>`).join('')}
+    `<div class="grp">${esc(T_('building'))} · ${esc(f.code||'')}</div>
+     <div class="floors-mini" style="padding:2px 10px 8px;font-size:10.5px;line-height:1.7">
+       ${state.floors.map(x=>`<div data-floor="${x.id}" style="display:flex;align-items:center;gap:6px;margin:3px 0;cursor:pointer;${x.id===f.id?'color:var(--accent)':(x.open?'opacity:.8':'opacity:.5')}">
+        <span style="width:16px;text-align:center;font-weight:700">${x.num}</span>${esc(tx(x.name))}${x.open?'':' · '+esc(T_('soon'))}</div>`).join('')}
      </div>`;
 }
 
 function buildingHTML(){
   const b = state.building;
+  const openCount = state.floors.filter(x=>x.open).length;
   return `
   <div class="pagehead">
     <div><h1>${esc(tx(b.name))}</h1><p>${esc(tx(b.tagline))}</p></div>
@@ -854,8 +898,8 @@ function buildingHTML(){
     <div class="stars"></div>
     <div class="tower-wrap">
       <div class="tower-head">
-        <div><b>${esc(tx(b.name))}</b><span>${state.floors.length} ${esc(T_('floor'))} · 1 ${esc(T_('open'))} · ${state.floors.length-1} ${esc(T_('soon'))}</span></div>
-        <span class="chip live">1 / ${state.floors.length}</span>
+        <div><b>${esc(tx(b.name))}</b><span>${state.floors.length} ${esc(T_('floor'))} · ${openCount} ${esc(T_('open'))} · ${state.floors.length-openCount} ${esc(T_('soon'))}</span></div>
+        <span class="chip live">${openCount} / ${state.floors.length}</span>
       </div>
       <div class="tower">
         ${state.floors.slice().reverse().map(f=>`
@@ -870,7 +914,7 @@ function buildingHTML(){
             </div>
             <div class="slab-r">
               ${f.open
-                ? `<span class="chip">${f.rooms.length} ${esc(T_('rooms'))}</span><span class="chip">${state.people.length} ${esc(T_('people'))}</span><span class="chip live">${esc(T_('open'))}</span>`
+                ? `<span class="chip">${f.rooms.length} ${esc(T_('rooms'))}</span><span class="chip">${peopleInFloor(f).length} ${esc(T_('people'))}</span><span class="chip live">${esc(T_('open'))}</span>`
                 : `<span class="chip soon"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>${esc(T_('soon'))}</span>`}
             </div>
           </button>`).join('')}
@@ -882,10 +926,11 @@ function buildingHTML(){
 
 function floorHTML(){
   const f = floor1();
+  const fp = peopleInFloor(f);
   return `
   <div class="pagehead">
-    <div><h1>${esc(tx(f.name))} <span style="font-size:12px;color:var(--accent);font-weight:600">· ${esc(T_('floor'))} 1</span></h1>
-      <p>${esc(T_('f1sub'))}</p></div>
+    <div><h1>${esc(tx(f.name))} <span style="font-size:12px;color:var(--accent);font-weight:600">· ${esc(T_('floor'))} ${f.num}</span></h1>
+      <p>${esc(tx(f.desc))}</p></div>
     <div class="actions">
       <button class="btn sm" data-act="add-room"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>${esc(T_('addRoom'))}</button>
       <button class="btn primary" data-act="add-person"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>${esc(T_('addPerson'))}</button>
@@ -901,15 +946,16 @@ function floorHTML(){
       </div>`).join('')}
   </div>
   <div class="pagehead" style="margin-top:22px">
-    <div><h1 style="font-size:15px">${esc(T_('teamOf'))}</h1><p>${state.people.length} ${esc(T_('people'))} · ${esc(T_('team'))}</p></div>
+    <div><h1 style="font-size:15px">${esc(T_('teamOf'))}</h1><p>${fp.length} ${esc(T_('people'))} · ${esc(T_('team'))}</p></div>
     <div class="actions"><button class="btn sm" data-screen="team">${esc(T_('team'))}</button></div>
   </div>
   <div class="teamrow">
-    ${state.people.map(p=>`
+    ${fp.map(p=>`
       <div class="pcard ${state.sel.type==='person'&&state.sel.id===p.id?'sel':''}" data-person="${p.id}">
         <div class="pav">${avatar(p)}</div>
         <b>${esc(tx(p.name))}</b><span>${esc(tx(p.role))}</span>
-      </div>`).join('')}
+        <span class="kbadge ${p.kind==='agent'?'ag':''}">${esc(T_(p.kind==='agent'?'agent':'human'))}</span>
+      </div>`).join('') || `<div style="font-size:11px;color:var(--dim);padding:8px 2px">${esc(T_('empty'))}</div>`}
   </div>`;
 }
 
@@ -918,7 +964,7 @@ function tasksHTML(){
   const cols = [['todo','todo'],['doing','doing'],['done','done']];
   return `
   <div class="pagehead">
-    <div><h1>${esc(T_('tasks'))} <span style="font-size:12px;color:var(--dim)">· LOOP</span></h1><p>${esc(T_('boardHint'))}</p></div>
+    <div><h1>${esc(T_('tasks'))} <span style="font-size:12px;color:var(--dim)">· ${esc(f.code||'')}</span></h1><p>${esc(T_('boardHint'))}</p></div>
     <div class="actions"><button class="btn primary" data-act="add-task"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>${esc(T_('addTask'))}</button></div>
   </div>
   <div class="board">
@@ -942,15 +988,16 @@ function tasksHTML(){
 }
 
 function teamHTML(){
+  const cf = floor1();
   return `
   <div class="pagehead">
-    <div><h1>${esc(T_('team'))} <span style="font-size:12px;color:var(--dim)">· LOOP</span></h1><p>${esc(T_('editHint'))}</p></div>
+    <div><h1>${esc(T_('team'))} <span style="font-size:12px;color:var(--dim)">· ${esc(cf.code||'')}</span></h1><p>${esc(T_('editHint'))}</p></div>
     <div class="actions"><button class="btn primary" data-act="add-person"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>${esc(T_('addPerson'))}</button></div>
   </div>
   <div class="rooms" style="grid-template-columns:repeat(4,minmax(0,1fr))">
     ${state.people.map(p=>{
       const r = roomById(p.room);
-      const open = floor1().tasks.filter(t=>t.assignee===p.id && t.status!=='done').length;
+      const open = allTasks().filter(t=>t.assignee===p.id && t.status!=='done').length;
       return `<div class="pcard ${state.sel.type==='person'&&state.sel.id===p.id?'sel':''}" style="width:auto;padding:14px 10px" data-person="${p.id}">
         <div class="pav" style="width:84px;height:84px">${avatar(p)}</div>
         <b style="font-size:13px">${esc(tx(p.name))}</b>
@@ -971,9 +1018,9 @@ function settingsHTML(){
     <div class="col">
       <h3>${esc(T_('settings'))}</h3>
       <div class="kv"><span>${esc(T_('building'))}</span><b>${esc(tx(state.building.name))}</b></div>
-      <div class="kv"><span>${esc(T_('rooms'))}</span><b>${floor1().rooms.length}</b></div>
+      <div class="kv"><span>${esc(T_('rooms'))}</span><b>${allRooms().length}</b></div>
       <div class="kv"><span>${esc(T_('people'))}</span><b>${state.people.length}</b></div>
-      <div class="kv"><span>${esc(T_('tasksN'))}</span><b>${floor1().tasks.length}</b></div>
+      <div class="kv"><span>${esc(T_('tasksN'))}</span><b>${allTasks().length}</b></div>
       <div class="row" style="display:flex;gap:8px;margin-top:12px">
         <button class="btn sm" data-act="export">${esc(T_('export'))}</button>
         <button class="btn sm" data-act="reset">${esc(T_('reset'))}</button>
@@ -992,7 +1039,7 @@ function sideHTML(){
   if(sel.type==='room'){
     const r = roomById(sel.id); if(!r) return '';
     const ppl = state.people.filter(p=>p.room===r.id);
-    const tasks = floor1().tasks.filter(t=>ppl.some(p=>p.id===t.assignee));
+    const tasks = allTasks().filter(t=>ppl.some(p=>p.id===t.assignee));
     return `
       <h4>${esc(T_('room')).toUpperCase()}</h4>
       <div class="pname">${esc(tx(r.name))}</div>
@@ -1008,7 +1055,7 @@ function sideHTML(){
   const p = person(sel.id) || state.people[0];
   if(!p) return '';
   const r = roomById(p.room);
-  const mine = floor1().tasks.filter(t=>t.assignee===p.id);
+  const mine = allTasks().filter(t=>t.assignee===p.id);
   return `
     <h4>${esc(T_('team')).toUpperCase()}</h4>
     <div class="pav-big">${avatar(p)}</div>
@@ -1026,7 +1073,7 @@ function sideHTML(){
 function crumbsHTML(){
   const f = floor1();
   const parts = [`<span data-screen="building">${esc(tx(state.building.name))}</span>`];
-  if(state.screen!=='building') parts.push(`<span data-floor="f1">${esc(tx(f.name))}</span>`);
+  if(state.screen!=='building') parts.push(`<span data-floor="${f.id}">${esc(tx(f.name))}</span>`);
   if(state.screen==='tasks'||state.screen==='team') parts.push(`<b>${esc(T_(state.screen))}</b>`);
   else if(state.screen==='floor') parts.push(`<b>${esc(T_('office'))}</b>`);
   return parts.join('<span style="opacity:.5">/</span>');
@@ -1059,7 +1106,7 @@ function val(id){ const e = document.getElementById(id); return e ? e.value.trim
 
 function personModal(id){
   const isNew = !id;
-  const p = isNew ? {id:uid('p'), room:floor1().rooms[0].id, name:{ar:'',en:''}, role:{ar:'',en:''}, workflowId:'', av:{}} : person(id);
+  const p = isNew ? {id:uid('p'), room:(allRooms()[0]||{}).id, name:{ar:'',en:''}, role:{ar:'',en:''}, workflowId:'', av:{}} : person(id);
   const pal = [
     {skin:'#e3b189',hair:'#2a1c14',hairColor:'#2a1c14',style:'short',beard:'none',glasses:false,shirt:'#2b4a75',bg:'#1b3a63'},
     {skin:'#d8a173',hair:'#171310',hairColor:'#171310',style:'curly',beard:'stubble',glasses:true,shirt:'#2f6f57',bg:'#17402f'},
@@ -1078,7 +1125,7 @@ function personModal(id){
     </div>
     <div class="grid2">
       <div class="fld"><label>${esc(T_('inRoom'))}</label><select id="f_room">
-        ${floor1().rooms.map(r=>`<option value="${r.id}" ${r.id===p.room?'selected':''}>${esc(tx(r.name))}</option>`).join('')}
+        ${allRooms().map(r=>`<option value="${r.id}" ${r.id===p.room?'selected':''}>${esc(tx(r.name))}</option>`).join('')}
       </select></div>
       <div class="fld"><label>${esc(T_('wf'))}</label><input id="f_wf" dir="ltr" value="${esc(p.workflowId||'')}" placeholder="wf-agent-…">
         <div class="hint">n8n workflow id / backend agent key</div></div>
@@ -1171,7 +1218,7 @@ document.addEventListener('click', e=>{
     const f = state.floors.find(x=>x.id===el.dataset.floor);
     if(!f) return;
     if(!f.open){ toast(tx(f.name)+' — '+T_('soon')); return; }
-    state.screen='floor'; render(); return;
+    state.cur = f.id; state.screen='floor'; render(); return;
   }
   if(el.dataset.person){ state.sel={type:'person', id:el.dataset.person}; renderKeep(); return; }
   if(el.dataset.room){ state.sel={type:'room', id:el.dataset.room}; renderKeep(); return; }
@@ -1226,7 +1273,7 @@ document.addEventListener('click', e=>{
   if(act==='del-person'){
     if(!confirm(T_('confirmDel'))) return;
     state.people = state.people.filter(p=>p.id!==el.dataset.id);
-    floor1().tasks = floor1().tasks.filter(t=>t.assignee!==el.dataset.id);
+    state.floors.forEach(f=>{ f.tasks = (f.tasks||[]).filter(t=>t.assignee!==el.dataset.id); });
     state.sel = {type:'person', id:state.people[0]?.id};
     closeModal(); render(); toast(T_('saved')); return;
   }
@@ -1285,6 +1332,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 /* deep link: #screen=tasks&lang=en&theme=light&sel=p2 (handy for previews) */
 (function(){try{const h=new URLSearchParams(location.hash.slice(1));
  if(h.get('screen'))state.screen=h.get('screen');
+ if(h.get('floor'))state.cur=h.get('floor');
  if(h.get('lang'))state.lang=h.get('lang');
  if(h.get('theme'))state.theme=h.get('theme');
  if(h.get('sel'))state.sel={type:(h.get('sel')[0]==='r'?'room':'person'),id:h.get('sel')};
