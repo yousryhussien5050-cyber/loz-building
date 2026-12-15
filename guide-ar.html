@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@page{size:A4;margin:14mm}
+body{font-family:"Noto Kufi Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;color:#10203a;line-height:1.9;font-size:12.5px;margin:0}
+h1{font-size:22px;margin:0 0 2px;color:#081a33}
+.sub{color:#5b718f;font-size:11.5px;margin-bottom:18px}
+h2{font-size:15px;margin:20px 0 8px;padding-bottom:5px;border-bottom:2px solid #ffb02e;color:#081a33}
+ol,ul{margin:6px 0;padding-inline-start:20px}
+li{margin:4px 0}
+code{background:#eef3fb;border:1px solid #dbe6f4;border-radius:4px;padding:1px 5px;font-family:ui-monospace,monospace;font-size:11px;direction:ltr;display:inline-block}
+.box{background:#f5f9ff;border:1px solid #dbe6f4;border-radius:10px;padding:10px 14px;margin:10px 0}
+.warn{background:#fff7e8;border-color:#f4d49a}
+.note{background:#eefaf3;border-color:#b7e6cb}
+.files{width:100%;border-collapse:collapse;margin:8px 0;font-size:11.5px}
+.files td,.files th{border:1px solid #dbe6f4;padding:5px 8px;text-align:start}
+.files th{background:#f2f7fe}
+.ltr{direction:ltr;display:inline-block;font-family:ui-monospace,monospace;font-size:11px}
+footer{margin-top:22px;color:#8496ae;font-size:10.5px;border-top:1px solid #e3ecf7;padding-top:8px}
+</style></head><body>
+<h1>مبنى لوز — تثبيت التطبيق على الموبايل</h1>
+<div class="sub">دليل مختصر: رفع الملفات على GitHub Pages مجاناً (بدون كارت)، وتثبيت التطبيق على أندرويد وآيفون.</div>
+
+<h2>١) الملفات اللي هترفعها</h2>
+<table class="files">
+<tr><th>الملف</th><th>وظيفته</th></tr>
+<tr><td><code>index.html</code></td><td>التطبيق نفسه (نفس الملف اللي بيفتح بالدبل كليك)</td></tr>
+<tr><td><code>manifest.json</code></td><td>اسم التطبيق وأيقوناته وألوانه وطريقة فتحه</td></tr>
+<tr><td><code>service-worker.js</code></td><td>يخلي التطبيق يفتح من غير نت ويجيب أي تحديث جديد</td></tr>
+<tr><td><code>icons/</code></td><td>أيقونات ١٩٢ و٥١٢ ونسخة maskable وأيقونة آيفون</td></tr>
+</table>
+<div class="box warn"><b>مهم:</b> الملفات كلها في نفس الفولدر، والأيقونات جوّه فولدر اسمه <code>icons</code> بالظبط — من غير كده التطبيق مش هيتسطّب.</div>
+
+<h2>٢) رفع الملفات على GitHub (بدون كارت)</h2>
+<ol>
+<li>افتح <span class="ltr">github.com</span> واعمل حساب مجاني (لو مفيش).</li>
+<li>من الزرار <b>+</b> فوق → <b>New repository</b>.</li>
+<li>اسم الريبو مثلًا <code>loz-building</code>، واختار <b>Public</b> (شرط إن Pages يشتغل مجاناً)، واضغط <b>Create repository</b>.</li>
+<li>في صفحة الريبو اضغط <b>uploading an existing file</b>.</li>
+<li>اسحب <code>index.html</code> و <code>manifest.json</code> و <code>service-worker.js</code> وارفعهم (Commit changes).</li>
+<li>بعد كده <b>Add file → Upload files</b> واسحب فولدر <code>icons</code> كامل.</li>
+<li>اتأكد إن <code>index.html</code> ظاهر في الصفحة الرئيسية للريبو (مش جوّه فولدر).</li>
+</ol>
+
+<h2>٣) تفعيل GitHub Pages</h2>
+<ol>
+<li>من الريبو: <b>Settings</b> → <b>Pages</b>.</li>
+<li>تحت <b>Build and deployment</b> اختار <b>Source: Deploy from a branch</b>.</li>
+<li><b>Branch</b>: <code>main</code> — <b>Folder</b>: <code>/ (root)</code> — ثم <b>Save</b>.</li>
+<li>استنى دقيقة أو دقيقتين وحدّث الصفحة، هيظهر اللينك:</li>
+</ol>
+<div class="box note ltr">https://USERNAME.github.io/loz-building/</div>
+<div class="box">لو ظهر <b>404</b>: استنى دقيقتين كمان، واتأكد إن <code>index.html</code> في الجذر وإن Pages متفعّل على <code>main</code> / <code>root</code>.</div>
+
+<h2>٤) التثبيت على أندرويد (كروم)</h2>
+<ol>
+<li>افتح اللينك في <b>كروم</b>.</li>
+<li>اضغط قائمة <b>⋮</b> فوق يمين.</li>
+<li>اختار <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.</li>
+<li>الأيقونة هتنزل على الشاشة، وتفتح من غير شريط عنوان زي أي تطبيق.</li>
+</ol>
+
+<h2>٥) التثبيت على آيفون (سفاري)</h2>
+<ol>
+<li>افتح اللينك في <b>سفاري</b> تحديداً (مش كروم ولا متصفح إنستجرام).</li>
+<li>اضغط زرار <b>المشاركة</b> (المربع اللي فيه سهم طالع).</li>
+<li>انزل واختار <b>إضافة إلى الشاشة الرئيسية</b> → <b>إضافة</b>.</li>
+<li>الأيقونة هتظهر على الهوم سكرين وتفتح ملء الشاشة.</li>
+</ol>
+<div class="box warn"><b>ملاحظة آيفون:</b> الحفظ (localStorage) بيشتغل بعد التثبيت على الشاشة الرئيسية. لو فتحتها في سفاري كزائر ومحفظتش، ثبّتها الأول وجرب تاني.</div>
+
+<h2>٦) التحديثات</h2>
+<p>لما تعدّل أي حاجة: ارفع الملفات تاني على نفس الريبو (Upload files → Commit). أول فتح بعدها بيجيب النسخة الجديدة تلقائياً، لأن الـ service worker بيجيب من الشبكة الأول وبيستخدم الكاش بس وقت انقطاع النت.</p>
+
+<h2>٧) اللي بيشتغل من غير نت</h2>
+<ul>
+<li>بعد أول فتحة على اللينك، التطبيق بيفتح أوفلاين عادي (الصفحة والأيقونات مخزّنة).</li>
+<li>البيانات اللي بتعدّلها (أسماء، غرف، مهام) محفوظة على الجهاز نفسه في المتصفح.</li>
+</ul>
+
+<h2>٨) الدبل كليك لسه شغال</h2>
+<p>ملف <code>index.html</code> بيفتح لوحده بالدبل كليك من غير سيرفر — التعديل والحفظ شغالين. الفرق الوحيد إن التثبيت والأوفلاين محتاجين اللينك.</p>
+
+<footer>مبنى لوز — Loz Building · دليل التثبيت</footer>
+</body></html>
