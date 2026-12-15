@@ -1,10 +1,10 @@
 {
-  "name": "مبنى لوز — Loz Building",
-  "short_name": "لوز",
+  "name": "حورس — Horus",
+  "short_name": "حورس",
   "description": "مبنى افتراضي: كل دور شركة، وكل دور له مكتبه وفريقه ومهامه.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
