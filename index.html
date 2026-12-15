@@ -177,8 +177,8 @@ html[data-theme="light"] .floor-slab{background:linear-gradient(115deg,#fff,#eef
   border:1px solid rgba(120,170,255,.20);box-shadow:0 18px 38px -24px #000;transition:transform .2s,box-shadow .2s,border-color .2s}
 .room:hover{transform:translateY(-3px);border-color:rgba(120,170,255,.42);box-shadow:0 26px 46px -22px #000}
 .room.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 26px 46px -22px rgba(255,176,46,.4)}
-.room .rlabel{position:absolute;inset-inline:0;bottom:0;padding:16px 10px 8px;display:flex;justify-content:center;gap:6px;
-  background:linear-gradient(180deg,transparent,rgba(4,10,20,.86));pointer-events:none}
+.room .rlabel{position:absolute;inset-inline:0;top:0;padding:8px 10px 16px;display:flex;justify-content:center;gap:6px;
+  background:linear-gradient(0deg,transparent,rgba(4,10,20,.80));pointer-events:none}
 .room .rlabel span{font-size:10.5px;background:rgba(6,16,32,.78);border:1px solid rgba(255,255,255,.16);
   padding:3px 10px;border-radius:20px;color:#eaf3ff;backdrop-filter:blur(4px)}
 .room .rlabel span b{font-weight:700}
@@ -396,7 +396,7 @@ html[data-theme="light"] .sc .vig{box-shadow:inset 0 -50px 70px -40px rgba(10,30
   <header class="topbar">
     <div class="brand">
       <div class="mark">H</div>
-      <div><b>حورس</b><span id="brandSub">المبنى الافتراضي</span></div>
+      <div><b id="brandName">حورس</b><span id="brandSub">المبنى الافتراضي</span></div>
     </div>
     <div class="crumbs" id="crumbs"></div>
     <div class="spacer"></div>
@@ -494,7 +494,7 @@ const DEFAULT_STATE = {
     tagline:{ar:'كل دور شركة، وكل دور له مكتبه وفريقه وبياناته.',en:'Every floor is a company, with its own office, team and data.'} },
   floors:[
     { id:'f1', num:1, code:'AUTO', open:true,
-      name:{ar:'الأتمتة — الذكاء الاصطناعي',en:'AI Automation'},
+      name:{ar:'الأتمتة — الذكاء الاصطناعي',en:'AI Automation'}, short:{ar:'الأتمتة',en:'Automation'},
       desc:{ar:'المصنع: بيبني الوركفلوز لباقي الأدوار، وبيرصد المشاريع الخارجية.',en:'The factory: builds the workflows every other floor runs on, and scouts outside projects.'},
       rooms:[
         {id:'a1', type:'flow',     name:{ar:'بناء الوركفلوز (n8n)',en:'Workflow build (n8n)'}, workflowId:'wf-auto-build-001', img:'assets/rooms/auto-flow.webp'},
@@ -521,7 +521,7 @@ const DEFAULT_STATE = {
          title:{ar:'اختبار تذكير الأقساط على عميل تجريبي',en:'Test installment reminders on a trial client'}}
       ]},
     { id:'f2', num:2, code:'YT', open:true,
-      name:{ar:'قناة اليوتيوب',en:'YouTube channel'},
+      name:{ar:'قناة اليوتيوب',en:'YouTube channel'}, short:{ar:'قناة اليوتيوب',en:'YouTube'},
       desc:{ar:'محتوى أطفال تعليمي: سكريبت، مونتاج، صوت، تصميم، نشر — محتاجة موافقتك بس.',en:'Kids educational content: script, edit, voice, design, publishing — needs your approval only.'},
       rooms:[
         {id:'y1', type:'ytscript',  name:{ar:'كتابة السكريبت',en:'Script writing'}, workflowId:'', img:'assets/rooms/yt-script.webp'},
@@ -530,9 +530,18 @@ const DEFAULT_STATE = {
         {id:'y4', type:'ytdesign',  name:{ar:'التصميم والثامبنيل',en:'Design & thumbnail'}, workflowId:'', img:'assets/rooms/yt-design.webp'},
         {id:'y5', type:'ytpublish', name:{ar:'النشر والتحليل',en:'Publishing & analytics'}, workflowId:'', img:'assets/rooms/yt-publish.webp'}
       ],
-      tasks:[] },
+      tasks:[
+        {id:'t16', status:'doing', assignee:'p11', due:'2026-12-17', taskId:'n8n-yt-script-001',
+         title:{ar:'سكريبت حلقة جديدة — ليه السما زرقا؟',en:'Script for a new episode: why is the sky blue?'}},
+        {id:'t17', status:'doing', assignee:'p11', due:'2026-12-18', taskId:'',
+         title:{ar:'مونتاج الحلقة الجاهزة',en:'Edit the episode that is ready'}},
+        {id:'t18', status:'todo',  assignee:'p11', due:'2026-12-19', taskId:'',
+         title:{ar:'مراجعة الثامبنيل قبل النشر',en:'Review the thumbnail before publishing'}},
+        {id:'t19', status:'todo',  assignee:'p11', due:'2026-12-20', taskId:'',
+         title:{ar:'تقرير أداء أسبوعي للقناة',en:'Weekly channel performance report'}}
+      ] },
     { id:'f3', num:3, code:'LOOP', open:true,
-      name:{ar:'لوب — أنظمة التيار الخفيف',en:'LOOP — Low-Current Systems'},
+      name:{ar:'لوب — أنظمة التيار الخفيف',en:'LOOP — Low-Current Systems'}, short:{ar:'لوب',en:'LOOP'},
       desc:{ar:'الدور اللي بيدمج البشري مع الذكاء: مشاريع التركيب، الصيانة، المشتريات، الحسابات، وخدمة العملاء.',en:'Where people and AI work together: installations, maintenance, procurement, finance and client care.'},
       rooms:[
         {id:'r1', type:'reception', name:{ar:'الاستقبال',en:'Reception'}, workflowId:'', img:'assets/rooms/reception.webp'},
@@ -561,7 +570,7 @@ const DEFAULT_STATE = {
          title:{ar:'اعتماد عقد الصيانة السنوي',en:'Approve annual maintenance contract'}}
       ]},
     { id:'f4', num:4, code:'IDEA', open:false,
-      name:{ar:'أفكار جديدة',en:'New ideas'},
+      name:{ar:'أفكار جديدة',en:'New ideas'}, short:{ar:'أفكار جديدة',en:'New ideas'},
       desc:{ar:'مساحة للتجارب والمشاريع اللي لسه بتتولد.',en:'A space for experiments and half-formed projects.'},
       rooms:[], tasks:[] }
   ],
@@ -585,7 +594,9 @@ const DEFAULT_STATE = {
     {id:'p9', room:'a3', kind:'agent', name:{ar:'FRIDAY',en:'FRIDAY'}, role:{ar:'وكيل العروض والتواصل',en:'Proposals Agent'}, workflowId:'', wfPending:true,
       av:{skin:'#e8c39e',hair:'#3a2418',hairColor:'#3a2418',style:'bun',beard:'none',glasses:true,shirt:'#8a6a2f',bg:'#4a3a12'}},
     {id:'p10', room:'a5', kind:'agent', name:{ar:'EDITH',en:'EDITH'}, role:{ar:'وكيل الأقساط',en:'Installments Agent'}, workflowId:'', wfPending:true,
-      av:{skin:'#d9a97c',hair:'#241812',hairColor:'#241812',style:'long',beard:'none',glasses:true,shirt:'#2f5f5a',bg:'#173c38'}}
+      av:{skin:'#d9a97c',hair:'#241812',hairColor:'#241812',style:'long',beard:'none',glasses:true,shirt:'#2f5f5a',bg:'#173c38'}},
+    {id:'p11', room:'y1', rooms:['y1','y2','y3','y4','y5'], kind:'agent', name:{ar:'VISION',en:'VISION'}, role:{ar:'إدارة قناة اليوتيوب',en:'YouTube Channel Manager'}, workflowId:'', wfPending:true,
+      av:{skin:'#e0b48c',hair:'#1b2a3a',hairColor:'#1b2a3a',style:'short',beard:'none',glasses:true,shirt:'#3a5f8a',bg:'#1d3550'}}
   ]
 };
 let state = load();
@@ -605,7 +616,8 @@ function uid(p){ return p + Math.random().toString(36).slice(2,8); }
 function floor1(){ return state.floors.find(f=>f.id===state.cur) || state.floors.find(f=>f.open) || state.floors[0]; }
 function allRooms(){ return state.floors.reduce((a,f)=>a.concat(f.rooms||[]),[]); }
 function allTasks(){ return state.floors.reduce((a,f)=>a.concat(f.tasks||[]),[]); }
-function peopleInFloor(f){ return state.people.filter(p=>(f.rooms||[]).some(r=>r.id===p.room)); }
+function peopleInFloor(f){ return state.people.filter(p=>(f.rooms||[]).some(r=>inRoom(p,r.id))); }
+function inRoom(p,rid){ return (p.rooms && p.rooms.length) ? p.rooms.indexOf(rid)>=0 : p.room===rid; }
 function person(id){ return state.people.find(p=>p.id===id); }
 function roomById(id){ return allRooms().find(r=>r.id===id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -810,22 +822,22 @@ const ROOMSVG = {
   }
 };
 const POS = {
-  reception:[[50,36],[19,72],[81,72]],
-  manager:[[50,30],[19,74],[81,74]],
-  meeting:[[26,44],[50,38],[74,44],[20,84],[80,84]],
-  workspace:[[22,30],[78,30],[24,58],[76,58],[50,26],[10,80]],
-  kitchen:[[34,36],[66,36],[20,78]],
-  data:[[50,34],[16,26],[84,26]],
-  flow:[[22,30],[50,26],[78,30],[30,54],[70,54]],
-  monitor:[[26,28],[52,24],[78,28]],
-  comms:[[24,32],[50,26],[76,32]],
-  delivery:[[28,30],[56,26],[76,36]],
-  agents:[[18,26],[38,24],[58,26],[78,24],[50,52]],
-  ytscript:[[30,28],[62,26]],
-  ytedit:[[24,30],[50,26],[76,30]],
-  ytvoice:[[30,30],[64,26]],
-  ytdesign:[[26,28],[60,30]],
-  ytpublish:[[24,26],[52,24],[78,26]]
+  reception:[[28,77],[50,74],[72,77]],
+  manager:[[28,77],[50,74],[72,77]],
+  meeting:[[22,77],[50,74],[78,77],[12,78],[88,78]],
+  workspace:[[22,77],[50,74],[78,77],[12,78],[88,78],[50,58]],
+  kitchen:[[28,77],[50,74],[72,77]],
+  data:[[28,77],[50,74],[72,77]],
+  flow:[[28,77],[50,74],[72,77]],
+  monitor:[[28,77],[50,74],[72,77]],
+  comms:[[28,77],[50,74],[72,77]],
+  delivery:[[28,77],[50,74],[72,77]],
+  agents:[[22,77],[50,74],[78,77],[12,78],[88,78]],
+  ytscript:[[34,76],[66,74]],
+  ytedit:[[26,77],[50,74],[74,77]],
+  ytvoice:[[34,76],[66,74]],
+  ytdesign:[[30,77],[62,74]],
+  ytpublish:[[26,76],[50,73],[74,76]]
 };
 /* room photos (3D renders). If a file is missing the old SVG diorama stays as fallback. */
 const ROOMPHOTO = {
@@ -837,7 +849,7 @@ const ROOMPHOTO = {
   data:'assets/rooms/data.webp'
 };
 function scene(room, big){
-  const ppl = state.people.filter(p=>p.room===room.id);
+  const ppl = state.people.filter(p=>inRoom(p,room.id));
   const pos = POS[room.type] || POS.workspace;
   const art = (ROOMSVG[room.type] || ROOMSVG.workspace)();
   const photo = room.img || ROOMPHOTO[room.type];
@@ -879,7 +891,7 @@ function railHTML(){
       <svg viewBox="0 0 24 24">${icon}</svg><span>${esc(T_(label))}</span>
       ${cnt?`<span class="cnt">${cnt}</span>`:''}
     </button>`).join('') +
-    `<div class="grp">${esc(T_('building'))} · ${esc(f.code||'')}</div>
+    `<div class="grp">${esc(tx(state.building.name))} · ${esc(tx(f.short||f.name))}</div>
      <div class="floors-mini" style="padding:2px 10px 8px;font-size:10.5px;line-height:1.7">
        ${state.floors.map(x=>`<div data-floor="${x.id}" style="display:flex;align-items:center;gap:6px;margin:3px 0;cursor:pointer;${x.id===f.id?'color:var(--accent)':(x.open?'opacity:.8':'opacity:.5')}">
         <span style="width:16px;text-align:center;font-weight:700">${x.num}</span>${esc(tx(x.name))}${x.open?'':' · '+esc(T_('soon'))}</div>`).join('')}
@@ -1003,7 +1015,7 @@ function teamHTML(){
         <b style="font-size:13px">${esc(tx(p.name))}</b>
         <span style="font-size:10.5px">${esc(tx(p.role))}</span>
         <span class="kbadge ${p.kind==='agent'?'ag':''}">${esc(T_(p.kind==='agent'?'agent':'human'))}</span>
-        <span style="font-size:10px;color:var(--dim);margin-top:6px">${esc(r?tx(r.name):'—')}</span>
+        <span style="font-size:10px;color:var(--dim);margin-top:6px">${esc((p.rooms&&p.rooms.length>1)?(p.rooms.length+' '+T_('rooms')):(r?tx(r.name):'—'))}</span>
         <span style="font-size:9.5px;margin-top:6px;color:${p.workflowId?'var(--ok)':'var(--dim)'}">${p.workflowId?esc(p.workflowId):esc(T_('noWf'))}</span>
         <span style="font-size:9.5px;margin-top:4px">${open} ${esc(T_('tasksN'))}</span>
       </div>`;
@@ -1038,7 +1050,7 @@ function sideHTML(){
   const sel = state.sel;
   if(sel.type==='room'){
     const r = roomById(sel.id); if(!r) return '';
-    const ppl = state.people.filter(p=>p.room===r.id);
+    const ppl = state.people.filter(p=>inRoom(p,r.id));
     const tasks = allTasks().filter(t=>ppl.some(p=>p.id===t.assignee));
     return `
       <h4>${esc(T_('room')).toUpperCase()}</h4>
@@ -1062,7 +1074,7 @@ function sideHTML(){
     <div class="pname" style="text-align:center">${esc(tx(p.name))}</div>
     <div class="prole" style="text-align:center">${esc(tx(p.role))}</div>
     <div class="kv"><span>${esc(T_('kind'))}</span><b>${esc(T_(p.kind==='agent'?'agent':'human'))}</b></div>
-    <div class="kv"><span>${esc(T_('room'))}</span><b>${esc(r?tx(r.name):'—')}</b></div>
+    <div class="kv"><span>${esc(T_('room'))}</span><b>${esc((p.rooms&&p.rooms.length>1)?(p.rooms.length+' '+T_('rooms')):(r?tx(r.name):'—'))}</b></div>
     <div class="kv"><span>${esc(T_('tasksN'))}</span><b>${mine.filter(t=>t.status!=='done').length} / ${mine.length}</b></div>
     <div class="kv"><span>${esc(T_('wf'))}</span><b><code>${esc(p.workflowId||'—')}</code>${p.kind==='agent'&&!p.workflowId?` <span class="kbadge ag">${esc(T_('wfPending'))}</span>`:''}</b></div>
     <div class="box"><p>${esc(T_('workflowNote'))}</p></div>
@@ -1082,7 +1094,8 @@ function crumbsHTML(){
 function render(){
   const root = document.documentElement;
   root.lang = state.lang; root.dir = state.lang==='ar' ? 'rtl' : 'ltr'; root.dataset.theme = state.theme;
-  document.getElementById('brandSub').textContent = T_('building');
+  document.getElementById('brandName').textContent = state.screen==='building' ? tx(state.building.name) : tx(floor1().short || floor1().name);
+  document.getElementById('brandSub').textContent = state.screen==='building' ? T_('building') : tx(state.building.name);
   document.getElementById('crumbs').innerHTML = crumbsHTML();
   document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on', b.dataset.lang===state.lang));
   document.getElementById('themeBtn').innerHTML = state.theme==='dark'
@@ -1193,7 +1206,7 @@ function taskModal(id, st){
 
 function viewRoom(id){
   const r = roomById(id); if(!r) return;
-  const ppl = state.people.filter(p=>p.room===r.id);
+  const ppl = state.people.filter(p=>inRoom(p,r.id));
   openModal(`<div class="bigroom">
     <div class="bh"><b>${esc(tx(r.name))}</b>
       <span class="chip">${ppl.length} ${esc(T_('people'))}</span>
@@ -1249,6 +1262,7 @@ document.addEventListener('click', e=>{
     p.name = {ar:val('f_nar')||'—', en:val('f_nen')||val('f_nar')||'—'};
     p.role = {ar:val('f_rar')||'—', en:val('f_ren')||val('f_rar')||'—'};
     p.room = val('f_room'); p.workflowId = val('f_wf');
+    if(p.rooms && p.rooms.indexOf(p.room)<0) delete p.rooms;
     if(isNew) state.people.push(p);
     state.sel = {type:'person', id:p.id};
     closeModal(); render(); toast(T_('saved')); return;
@@ -1280,7 +1294,8 @@ document.addEventListener('click', e=>{
   if(act==='del-room'){
     if(!confirm(T_('confirmDel'))) return;
     floor1().rooms = floor1().rooms.filter(r=>r.id!==el.dataset.id);
-    state.people.forEach(p=>{ if(p.room===el.dataset.id) p.room = floor1().rooms[0]?.id; });
+    state.people.forEach(p=>{ if(p.room===el.dataset.id) p.room = floor1().rooms[0]?.id;
+      if(p.rooms){ p.rooms = p.rooms.filter(x=>x!==el.dataset.id); if(!p.rooms.length) delete p.rooms; } });
     state.sel = {type:'room', id:floor1().rooms[0]?.id};
     closeModal(); render(); toast(T_('saved')); return;
   }
