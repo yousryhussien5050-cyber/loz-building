@@ -389,6 +389,39 @@ html[data-theme="light"] .sc .vig{box-shadow:inset 0 -50px 70px -40px rgba(10,30
   .floor-slab{grid-template-columns:1fr;gap:10px;padding:14px}
   .slab-r{flex-wrap:wrap;gap:6px}
 }
+
+/* ===== YouTube floor live panels (Google Sheet) ===== */
+.ytwrap{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:18px}
+@media (max-width:900px){.ytwrap{grid-template-columns:1fr}}
+.ytcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.ytcard h3{font-size:13px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.ytcard h3 .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.ytrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:11.5px}
+.ytrow:first-of-type{border-top:0}
+.ytrow .n{width:18px;color:var(--dim);font-size:10px;flex:0 0 auto}
+.ytrow .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ytrow .d{color:var(--dim);font-size:10px;flex:0 0 auto;direction:ltr}
+.ybadge{font-size:9.5px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);flex:0 0 auto}
+.ybadge.pub{color:#34d399;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
+.ybadge.rend{color:#fbbf24;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
+.ybtn{font-size:10px;padding:3px 8px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer;text-decoration:none;flex:0 0 auto}
+.ybtn:hover{border-color:var(--accent);color:var(--accent)}
+.ystats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.ystat{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.ystat b{display:block;font-size:18px;line-height:1.1}
+.ystat span{font-size:10px;color:var(--dim)}
+.yerr{border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.08);border-radius:10px;padding:10px 12px;font-size:11.5px;color:#fca5a5}
+.yload{font-size:11.5px;color:var(--dim);padding:6px 0}
+@media (max-width:560px){
+  .ytrow{flex-wrap:wrap;gap:6px}
+  .ytrow .n{order:-2}
+  .ytrow .t{flex:1 1 100%;white-space:normal;order:-1;line-height:1.4}
+  .ytrow .d{order:3}
+  .ybadge{order:2}
+  .ybtn{order:4;padding:2px 7px}
+  .ytcard{padding:10px}
+  .ystat b{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -445,6 +478,21 @@ const T = {
   add:{ar:'إضافة',en:'Add'},
   addRoom:{ar:'غرفة جديدة',en:'New room'},
   addPerson:{ar:'شخصية جديدة',en:'New person'},
+  ytScripts:{ar:'السكريبتات',en:'Scripts'},
+  ytState:{ar:'حالة القناة',en:'Channel status'},
+  ytActivity:{ar:'إيه اللي بيحصل',en:'What\'s happening'},
+  ytPublished:{ar:'حلقة منشورة',en:'published'},
+  ytBuffer:{ar:'في الـbuffer',en:'in buffer'},
+  ytNext:{ar:'الجاي',en:'Next'},
+  ytNone:{ar:'مفيش حلقات في الانتظار',en:'Nothing queued'},
+  ytLastPub:{ar:'آخر حلقة اتنشرت',en:'Last published'},
+  ytLastScript:{ar:'آخر سكريبت اتكتب',en:'Last script'},
+  ytEdit:{ar:'تعديل',en:'Edit'},
+  ytVideo:{ar:'الفيديو',en:'Video'},
+  ytLoading:{ar:'بيحمّل من شيت حورس…',en:'Loading from the Horus sheet…'},
+  ytErrTitle:{ar:'الشيت مش راضي يحمّل',en:'Could not load the sheet'},
+  ytErrBody:{ar:'البيانات جاية من شيت «حورس — قناة يوتيوب». اتأكد إن الشيت متشير للقراءة وإن النت شغال، وبعدين جرّب تاني.',en:'The data comes from the Horus YouTube sheet. Check the sheet is shared for viewing and the connection is up, then retry.'},
+  ytRetry:{ar:'حاول تاني',en:'Retry'},
   addTask:{ar:'مهمة جديدة',en:'New task'},
   save:{ar:'حفظ',en:'Save'},
   cancel:{ar:'إلغاء',en:'Cancel'},
@@ -957,6 +1005,7 @@ function floorHTML(){
         </div>
       </div>`).join('')}
   </div>
+  ${f.id==='f2'?`<div id="ytpanel"><div class="yload">${esc(T_('ytLoading'))}</div></div>`:''}
   <div class="pagehead" style="margin-top:22px">
     <div><h1 style="font-size:15px">${esc(T_('teamOf'))}</h1><p>${fp.length} ${esc(T_('people'))} · ${esc(T_('team'))}</p></div>
     <div class="actions"><button class="btn sm" data-screen="team">${esc(T_('team'))}</button></div>
@@ -1091,6 +1140,116 @@ function crumbsHTML(){
   return parts.join('<span style="opacity:.5">/</span>');
 }
 
+
+/* ===== YouTube floor: live data from the Horus Google Sheet ===== */
+const YT = {
+  sheetId:'1wIzzZ7SEQBAzgOjklDpNbMFydNB5qakEqsOVE2c6e38',
+  sheetName:'السكريبتات',
+  get csv(){ return 'https://docs.google.com/spreadsheets/d/'+this.sheetId+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(this.sheetName); },
+  get sheetUrl(){ return 'https://docs.google.com/spreadsheets/d/'+this.sheetId+'/edit#gid=2068209436'; },
+  studio:'https://studio.youtube.com'
+};
+const YTS = { rows:null, at:0, err:null, busy:false };
+
+function csvParse(text){
+  const rows=[]; let row=[], cur='', q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; }
+      else cur+=c;
+    } else {
+      if(c==='"') q=true;
+      else if(c===','){ row.push(cur); cur=''; }
+      else if(c==='\n'){ row.push(cur); cur=''; rows.push(row); row=[]; }
+      else if(c==='\r'){ }
+      else cur+=c;
+    }
+  }
+  if(cur!==''||row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r=>r.some(v=>String(v).trim()!==''));
+}
+
+function ytRows(){
+  if(!YTS.rows) return [];
+  const head = YTS.rows[0].map(h=>h.trim());
+  return YTS.rows.slice(1).map(r=>{
+    const o={}; head.forEach((h,i)=>o[h]=(r[i]||'').trim()); return o;
+  });
+}
+
+function ytLoad(force){
+  const el = document.getElementById('ytpanel');
+  if(!el) return;
+  if(!force && YTS.rows && Date.now()-YTS.at < 60000){ return; }
+  if(YTS.busy) return;
+  YTS.busy = true;
+  if(!YTS.rows) el.innerHTML = `<div class="yload">${esc(T_('ytLoading'))}</div>`;
+  fetch(YT.csv, {cache:'no-store'})
+    .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+    .then(t=>{
+      const rows = csvParse(t);
+      if(rows.length < 2) throw new Error('empty');
+      if(!/الحالة|الحرف|العنوان/.test(rows[0].join(','))) throw new Error('shape');
+      YTS.rows = rows; YTS.at = Date.now(); YTS.err = null; YTS.busy = false;
+      const el2 = document.getElementById('ytpanel'); if(el2) el2.innerHTML = ytHTML();
+    })
+    .catch(e=>{
+      YTS.busy = false; YTS.err = (e && e.message) || 'error';
+      const el2 = document.getElementById('ytpanel');
+      if(el2) el2.innerHTML = `<div class="yerr"><b>${esc(T_('ytErrTitle'))}</b><div style="margin-top:4px">${esc(T_('ytErrBody'))}</div>
+        <div style="margin-top:6px;font-size:10px;opacity:.8;direction:ltr">${esc(String(YTS.err))}</div>
+        <button class="ybtn" style="margin-top:8px" data-act="yt-retry">${esc(T_('ytRetry'))}</button></div>`;
+    });
+}
+
+function ytHTML(){
+  const rows = ytRows();
+  const pub = rows.filter(r=>r['الحالة']==='منشور');
+  const buf = rows.filter(r=>r['الحالة']!=='منشور');
+  const lastPub = pub.slice().sort((a,b)=>String(b['تاريخ النشر']).localeCompare(String(a['تاريخ النشر'])))[0];
+  const nextUp = buf[0];
+  const lastScript = rows.slice().sort((a,b)=>String(b['رقم الحلقة']).localeCompare(String(a['رقم الحلقة'])))[0];
+  const order = {'منشور':0,'مرندر':1,'مكتوب':2};
+  const list = rows.slice().sort((a,b)=>(order[a['الحالة']]??9)-(order[b['الحالة']]??9));
+  return `
+  <div class="ytwrap">
+    <div class="ytcard">
+      <h3><span class="dot"></span>${esc(T_('ytScripts'))} <span style="font-size:10px;color:var(--dim)">· ${rows.length}</span></h3>
+      ${list.map(r=>{
+        const vid = (r['لينك الفيديو']||'').match(/shorts\/([A-Za-z0-9_-]+)/);
+        const badge = r['الحالة']==='منشور' ? `<span class="ybadge pub">${esc(r['الحالة'])}</span>` : `<span class="ybadge rend">${esc(r['الحالة'])}</span>`;
+        return `<div class="ytrow">
+          <span class="n">${esc(r['رقم الحلقة']||'—')}</span>
+          <span class="t" title="${esc(r['العنوان'])}">${esc(r['العنوان']||'—')}</span>
+          ${badge}
+          <span class="d">${esc(r['تاريخ النشر']||'—')}</span>
+          <a class="ybtn" href="${esc(YT.sheetUrl)}" target="_blank" rel="noopener">${esc(T_('ytEdit'))}</a>
+          ${vid?`<a class="ybtn" href="${esc(YT.studio+'/video/'+vid[1]+'/edit')}" target="_blank" rel="noopener">${esc(T_('ytVideo'))}</a>`:''}
+        </div>`;
+      }).join('')}
+    </div>
+    <div>
+      <div class="ytcard" style="margin-bottom:14px">
+        <h3><span class="dot"></span>${esc(T_('ytState'))}</h3>
+        <div class="ystats">
+          <div class="ystat"><b>${pub.length}</b><span>${esc(T_('ytPublished'))}</span></div>
+          <div class="ystat"><b>${buf.length}</b><span>${esc(T_('ytBuffer'))}</span></div>
+        </div>
+        <div class="ytrow" style="border-top:0"><span class="t">${esc(T_('ytNext'))}</span><span class="d">${nextUp?esc(nextUp['الحرف']||''):'—'}</span></div>
+        <div style="font-size:11px;color:var(--dim);margin-top:2px">${nextUp?esc(nextUp['ملاحظات']||nextUp['العنوان']||''):esc(T_('ytNone'))}</div>
+      </div>
+      <div class="ytcard">
+        <h3><span class="dot"></span>${esc(T_('ytActivity'))}</h3>
+        <div class="ytrow" style="border-top:0"><span class="t">${esc(T_('ytLastPub'))}</span><span class="d">${lastPub?esc(lastPub['تاريخ النشر']||''):'—'}</span></div>
+        <div style="font-size:11px;margin-bottom:8px">${lastPub?esc(lastPub['العنوان']||''):'—'}</div>
+        <div class="ytrow"><span class="t">${esc(T_('ytLastScript'))}</span><span class="d">${lastScript?esc(lastScript['الحرف']||''):'—'}</span></div>
+        <div style="font-size:11px">${lastScript?esc(lastScript['العنوان']||''):'—'}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
 function render(){
   const root = document.documentElement;
   root.lang = state.lang; root.dir = state.lang==='ar' ? 'rtl' : 'ltr'; root.dataset.theme = state.theme;
@@ -1108,6 +1267,7 @@ function render(){
     state.screen==='team' ? teamHTML() :
     state.screen==='settings' ? settingsHTML() : floorHTML();
   document.getElementById('side').innerHTML = sideHTML();
+  if(state.screen==='floor' && floor1() && floor1().id==='f2') ytLoad(false);
   save();
 }
 
@@ -1245,6 +1405,7 @@ document.addEventListener('click', e=>{
   if(act==='edit-room'){ roomModal(state.sel.id); return; }
   if(act==='edit-task'){ taskModal(el.dataset.task); return; }
   if(act==='view-room'){ viewRoom(state.sel.id); return; }
+  if(act==='yt-retry'){ ytLoad(true); return; }
   if(act==='export'){
     const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
