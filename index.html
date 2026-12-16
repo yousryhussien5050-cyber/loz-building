@@ -412,6 +412,8 @@ html[data-theme="light"] .sc .vig{box-shadow:inset 0 -50px 70px -40px rgba(10,30
 .ystat span{font-size:10px;color:var(--dim)}
 .yerr{border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.08);border-radius:10px;padding:10px 12px;font-size:11.5px;color:#fca5a5}
 .yload{font-size:11.5px;color:var(--dim);padding:6px 0}
+.pcard .pbody{width:100%;height:84px;margin:0 auto 2px;display:flex;align-items:flex-end;justify-content:center;overflow:visible}
+.pcard .pbody img{height:84px;width:auto;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
 @media (max-width:560px){
   .ytrow{flex-wrap:wrap;gap:6px}
   .ytrow .n{order:-2}
@@ -454,7 +456,7 @@ html[data-theme="light"] .sc .vig{box-shadow:inset 0 -50px 70px -40px rgba(10,30
    Data model below is the only thing to swap for real data later:
    every person has workflowId, every task has taskId.
    ============================================================ */
-const LS_KEY = 'horus_building_v2';
+const LS_KEY = 'horus_building_v3';
 
 const T = {
   building:{ar:'المبنى',en:'Building'},
@@ -493,6 +495,9 @@ const T = {
   ytErrTitle:{ar:'الشيت مش راضي يحمّل',en:'Could not load the sheet'},
   ytErrBody:{ar:'البيانات جاية من شيت «حورس — قناة يوتيوب». اتأكد إن الشيت متشير للقراءة وإن النت شغال، وبعدين جرّب تاني.',en:'The data comes from the Horus YouTube sheet. Check the sheet is shared for viewing and the connection is up, then retry.'},
   ytRetry:{ar:'حاول تاني',en:'Retry'},
+  actEmpty:{ar:'مفيش نشاط متسجل لسه للدور ده',en:'No activity recorded yet for this floor'},
+  actNext:{ar:'اللي جاي',en:'Next'},
+  actErrBody:{ar:'سجل النشاط جاي من شيت «حورس — نشاط الأدوار». اتأكد إنه متشير للقراءة وإن النت شغال، وبعدين جرّب تاني.',en:'The activity log comes from the Horus activity sheet. Check it is shared for viewing and the connection is up, then retry.'},
   addTask:{ar:'مهمة جديدة',en:'New task'},
   save:{ar:'حفظ',en:'Save'},
   cancel:{ar:'إلغاء',en:'Cancel'},
@@ -636,9 +641,9 @@ const DEFAULT_STATE = {
     {id:'p6', room:'a4', kind:'agent', name:{ar:'KAREN',en:'KAREN'}, role:{ar:'وكيل العملاء',en:'Client Agent'}, workflowId:'', wfPending:true,
       av:{skin:'#e8bd93',hair:'#20140f',hairColor:'#20140f',style:'hijab',hijab:'#8d2f45',beard:'none',glasses:false,shirt:'#7d2a3d',bg:'#4a1626',headset:true}},
     {id:'p7', room:'r3', kind:'human', name:{ar:'سلمى رشدي',en:'Salma Roshdy'}, role:{ar:'منسقة مشاريع',en:'Project Coordinator'}, workflowId:'wf-agent-pm',
-      av:{skin:'#e6b78e',hair:'#2b1a10',hairColor:'#2b1a10',style:'long',beard:'none',glasses:false,shirt:'#2b5d7a',bg:'#1a3d54'}},
+      photo:'horus-avatar-coordinator-92bed6e8.webp',face:'horus-avatar-coordinator-face-f6b3533e.webp',av:{skin:'#e6b78e',hair:'#2b1a10',hairColor:'#2b1a10',style:'long',beard:'none',glasses:false,shirt:'#2b5d7a',bg:'#1a3d54'}},
     {id:'p8', room:'a2', kind:'agent', name:{ar:'JARVIS',en:'JARVIS'}, role:{ar:'وكيل رصد المشاريع',en:'Project Monitoring Agent'}, workflowId:'', wfPending:true,
-      av:{skin:'#d5a171',hair:'#171310',hairColor:'#171310',style:'curly',beard:'stubble',glasses:true,shirt:'#4b6b3a',bg:'#2c3f22'}},
+      photo:'horus-avatar-jarvis-fafb4f85.webp',face:'horus-avatar-jarvis-face-48d3568d.webp',av:{skin:'#d5a171',hair:'#171310',hairColor:'#171310',style:'curly',beard:'stubble',glasses:true,shirt:'#4b6b3a',bg:'#2c3f22'}},
     {id:'p9', room:'a3', kind:'agent', name:{ar:'FRIDAY',en:'FRIDAY'}, role:{ar:'وكيل العروض والتواصل',en:'Proposals Agent'}, workflowId:'', wfPending:true,
       av:{skin:'#e8c39e',hair:'#3a2418',hairColor:'#3a2418',style:'bun',beard:'none',glasses:true,shirt:'#8a6a2f',bg:'#4a3a12'}},
     {id:'p10', room:'a5', kind:'agent', name:{ar:'EDITH',en:'EDITH'}, role:{ar:'وكيل الأقساط',en:'Installments Agent'}, workflowId:'', wfPending:true,
@@ -679,6 +684,7 @@ function toast(msg){
 
 /* ================= avatars (pure SVG, never a broken image) ================= */
 function avatar(p){
+  if(p && p.face) return `<img src="assets/avatars/${p.face}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">`;
   const a = p.av || {};
   const skin = a.skin || '#e3b189', hair = a.hairColor || a.hair || '#2a1c14';
   const shirt = a.shirt || '#2b4a75', bg = a.bg || '#1b3a63';
@@ -1005,7 +1011,7 @@ function floorHTML(){
         </div>
       </div>`).join('')}
   </div>
-  ${f.id==='f2'?`<div id="ytpanel"><div class="yload">${esc(T_('ytLoading'))}</div></div>`:''}
+  ${f.id==='f2'?`<div id="ytpanel"><div class="yload">${esc(T_('ytLoading'))}</div></div>`:(ACT.byFloor[f.id]?`<div id="actpanel" style="margin-top:18px"><div class="yload">${esc(T_('ytLoading'))}</div></div>`:'')}
   <div class="pagehead" style="margin-top:22px">
     <div><h1 style="font-size:15px">${esc(T_('teamOf'))}</h1><p>${fp.length} ${esc(T_('people'))} · ${esc(T_('team'))}</p></div>
     <div class="actions"><button class="btn sm" data-screen="team">${esc(T_('team'))}</button></div>
@@ -1013,7 +1019,7 @@ function floorHTML(){
   <div class="teamrow">
     ${fp.map(p=>`
       <div class="pcard ${state.sel.type==='person'&&state.sel.id===p.id?'sel':''}" data-person="${p.id}">
-        <div class="pav">${avatar(p)}</div>
+        ${p.photo?`<div class="pbody"><img src="assets/avatars/${p.photo}" alt=""></div>`:`<div class="pav">${avatar(p)}</div>`}
         <b>${esc(tx(p.name))}</b><span>${esc(tx(p.role))}</span>
         <span class="kbadge ${p.kind==='agent'?'ag':''}">${esc(T_(p.kind==='agent'?'agent':'human'))}</span>
       </div>`).join('') || `<div style="font-size:11px;color:var(--dim);padding:8px 2px">${esc(T_('empty'))}</div>`}
@@ -1151,6 +1157,64 @@ const YT = {
 };
 const YTS = { rows:null, at:0, err:null, busy:false };
 
+const ACT = {
+  sheetId:'1NZri__QP77-3pG1CN7E26ukVCG3iTMx7VZWL196Qqnw',
+  tab:'النشاط',
+  byFloor:{ f1:'الأتمتة', f3:'لوب', f4:'أفكار جديدة' },
+  get csv(){ return 'https://docs.google.com/spreadsheets/d/'+this.sheetId+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(this.tab); },
+  get sheetUrl(){ return 'https://docs.google.com/spreadsheets/d/'+this.sheetId+'/edit'; }
+};
+const ACTS = { rows:null, at:0, err:null, busy:false };
+
+function actLoad(force){
+  const el = document.getElementById('actpanel');
+  if(!el) return;
+  if(!force && ACTS.rows && Date.now()-ACTS.at < 60000){ el.innerHTML = actHTML(); return; }
+  if(ACTS.busy) return;
+  ACTS.busy = true;
+  if(!ACTS.rows) el.innerHTML = `<div class="yload">${esc(T_('ytLoading'))}</div>`;
+  fetch(ACT.csv, {cache:'no-store'})
+    .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+    .then(t=>{
+      const rows = csvParse(t);
+      if(rows.length < 2) throw new Error('empty');
+      ACTS.rows = rows; ACTS.at = Date.now(); ACTS.err = null; ACTS.busy = false;
+      const e2 = document.getElementById('actpanel'); if(e2) e2.innerHTML = actHTML();
+    })
+    .catch(e=>{
+      ACTS.busy = false; ACTS.err = (e&&e.message)||'error';
+      const e2 = document.getElementById('actpanel');
+      if(e2) e2.innerHTML = `<div class="yerr"><b>${esc(T_('ytErrTitle'))}</b><div style="margin-top:4px">${esc(T_('actErrBody'))}</div>
+        <div style="margin-top:6px;font-size:10px;opacity:.8;direction:ltr">${esc(String(ACTS.err))}</div>
+        <button class="ybtn" style="margin-top:8px" data-act="act-retry">${esc(T_('ytRetry'))}</button></div>`;
+    });
+}
+
+function actRowsFor(floorId){
+  if(!ACTS.rows) return [];
+  const head = ACTS.rows[0].map(h=>h.trim());
+  const want = ACT.byFloor[floorId];
+  return ACTS.rows.slice(1).map(r=>{ const o={}; head.forEach((h,i)=>o[h]=(r[i]||'').trim()); return o; })
+    .filter(o=>o['الدور']===want);
+}
+
+function actHTML(){
+  const fid = floor1().id;
+  const rows = actRowsFor(fid);
+  const head = `<div class="ytcard"><h3><span class="dot"></span>${esc(T_('ytActivity'))} <span style="font-size:10px;color:var(--dim)">· ${esc(ACT.byFloor[fid]||'')}</span></h3>`;
+  if(!rows.length) return head + `<div class="yload">${esc(T_('actEmpty'))}</div></div>`;
+  return head + rows.map(o=>{
+    const done = o['النتيجة']==='اتنفذ';
+    return `<div class="ytrow">
+      <span class="ybadge ${done?'pub':'rend'}">${esc(o['النتيجة']||'—')}</span>
+      <span class="t" style="white-space:normal">${esc(o['إيه اللي حصل']||'')}</span>
+      <span class="d">${esc(o['مين عملها']||'')}</span>
+      <span class="d">${esc(o['التاريخ']||'')}</span>
+    </div>
+    ${o['اللي جاي']?`<div style="font-size:10.5px;color:var(--dim);margin:0 0 6px">${esc(T_('actNext'))}: ${esc(o['اللي جاي'])}</div>`:''}`;
+  }).join('') + `<div style="margin-top:8px"><a class="ybtn" href="${esc(ACT.sheetUrl)}" target="_blank" rel="noopener">${esc(T_('ytEdit'))}</a></div></div>`;
+}
+
 function csvParse(text){
   const rows=[]; let row=[], cur='', q=false;
   for(let i=0;i<text.length;i++){
@@ -1268,6 +1332,7 @@ function render(){
     state.screen==='settings' ? settingsHTML() : floorHTML();
   document.getElementById('side').innerHTML = sideHTML();
   if(state.screen==='floor' && floor1() && floor1().id==='f2') ytLoad(false);
+  if(state.screen==='floor' && floor1() && ACT.byFloor[floor1().id]) actLoad(false);
   save();
 }
 
@@ -1406,6 +1471,7 @@ document.addEventListener('click', e=>{
   if(act==='edit-task'){ taskModal(el.dataset.task); return; }
   if(act==='view-room'){ viewRoom(state.sel.id); return; }
   if(act==='yt-retry'){ ytLoad(true); return; }
+  if(act==='act-retry'){ actLoad(true); return; }
   if(act==='export'){
     const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
