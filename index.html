@@ -275,7 +275,7 @@ html[data-theme="light"] .sc .vig{box-shadow:inset 0 -50px 70px -40px rgba(10,30
 .pchip{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;z-index:6;
   transition:transform .18s}
 .pchip .av{width:clamp(32px,12%,48px);aspect-ratio:1;border-radius:50%;overflow:hidden;
-  box-shadow:0 6px 14px -4px rgba(6,20,40,.7),0 0 0 2px rgba(255,255,255,.85);background:#cfe0f5}
+  box-shadow:0 6px 14px -4px rgba(6,20,40,.7),0 0 0 2px rgba(255,255,255,.85);background:#1d3550}
 .pchip .av svg{display:block;width:100%;height:100%}
 .pchip .nm{font-size:9.5px;padding:1.5px 7px;border-radius:20px;background:rgba(6,16,32,.82);
   border:1px solid rgba(255,255,255,.18);color:#eaf3ff;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}
@@ -412,8 +412,8 @@ html[data-theme="light"] .sc .vig{box-shadow:inset 0 -50px 70px -40px rgba(10,30
 .ystat span{font-size:10px;color:var(--dim)}
 .yerr{border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.08);border-radius:10px;padding:10px 12px;font-size:11.5px;color:#fca5a5}
 .yload{font-size:11.5px;color:var(--dim);padding:6px 0}
-.pcard .pbody{width:100%;height:84px;margin:0 auto 2px;display:flex;align-items:flex-end;justify-content:center;overflow:visible}
-.pcard .pbody img{height:84px;width:auto;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
+.pcard .pbody{width:100%;height:96px;margin:0 auto 2px;display:flex;align-items:flex-end;justify-content:center;overflow:visible}
+.pcard .pbody img{height:96px;width:auto;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
 @media (max-width:560px){
   .ytrow{flex-wrap:wrap;gap:6px}
   .ytrow .n{order:-2}
@@ -456,7 +456,7 @@ html[data-theme="light"] .sc .vig{box-shadow:inset 0 -50px 70px -40px rgba(10,30
    Data model below is the only thing to swap for real data later:
    every person has workflowId, every task has taskId.
    ============================================================ */
-const LS_KEY = 'horus_building_v3';
+const LS_KEY = 'horus_building_v4';
 
 const T = {
   building:{ar:'المبنى',en:'Building'},
@@ -639,17 +639,17 @@ const DEFAULT_STATE = {
     {id:'p5', room:'r5', kind:'human', name:{ar:'كريم العدل',en:'Karim El-Adl'}, role:{ar:'مسؤول مشتريات',en:'Procurement Officer'}, workflowId:'',
       av:{skin:'#d3a077',hair:'#221912',hairColor:'#221912',style:'curly',beard:'full',glasses:false,shirt:'#7c3f5e',bg:'#4a2136'}},
     {id:'p6', room:'a4', kind:'agent', name:{ar:'KAREN',en:'KAREN'}, role:{ar:'وكيل العملاء',en:'Client Agent'}, workflowId:'', wfPending:true,
-      av:{skin:'#e8bd93',hair:'#20140f',hairColor:'#20140f',style:'hijab',hijab:'#8d2f45',beard:'none',glasses:false,shirt:'#7d2a3d',bg:'#4a1626',headset:true}},
+      photo:'ag-karen-full.webp',face:'ag-karen-face.webp',av:{skin:'#e8bd93',hair:'#20140f',hairColor:'#20140f',style:'hijab',hijab:'#8d2f45',beard:'none',glasses:false,shirt:'#7d2a3d',bg:'#4a1626',headset:true}},
     {id:'p7', room:'r3', kind:'human', name:{ar:'سلمى رشدي',en:'Salma Roshdy'}, role:{ar:'منسقة مشاريع',en:'Project Coordinator'}, workflowId:'wf-agent-pm',
-      photo:'horus-avatar-coordinator-92bed6e8.webp',face:'horus-avatar-coordinator-face-f6b3533e.webp',av:{skin:'#e6b78e',hair:'#2b1a10',hairColor:'#2b1a10',style:'long',beard:'none',glasses:false,shirt:'#2b5d7a',bg:'#1a3d54'}},
+      av:{skin:'#e6b78e',hair:'#2b1a10',hairColor:'#2b1a10',style:'long',beard:'none',glasses:false,shirt:'#2b5d7a',bg:'#1a3d54'}},
     {id:'p8', room:'a2', kind:'agent', name:{ar:'JARVIS',en:'JARVIS'}, role:{ar:'وكيل رصد المشاريع',en:'Project Monitoring Agent'}, workflowId:'', wfPending:true,
-      photo:'horus-avatar-jarvis-fafb4f85.webp',face:'horus-avatar-jarvis-face-48d3568d.webp',av:{skin:'#d5a171',hair:'#171310',hairColor:'#171310',style:'curly',beard:'stubble',glasses:true,shirt:'#4b6b3a',bg:'#2c3f22'}},
+      photo:'ag-jarvis-full.webp',face:'ag-jarvis-face.webp',av:{skin:'#d5a171',hair:'#171310',hairColor:'#171310',style:'curly',beard:'stubble',glasses:true,shirt:'#4b6b3a',bg:'#2c3f22'}},
     {id:'p9', room:'a3', kind:'agent', name:{ar:'FRIDAY',en:'FRIDAY'}, role:{ar:'وكيل العروض والتواصل',en:'Proposals Agent'}, workflowId:'', wfPending:true,
-      av:{skin:'#e8c39e',hair:'#3a2418',hairColor:'#3a2418',style:'bun',beard:'none',glasses:true,shirt:'#8a6a2f',bg:'#4a3a12'}},
+      photo:'ag-friday-full.webp',face:'ag-friday-face.webp',av:{skin:'#e8c39e',hair:'#3a2418',hairColor:'#3a2418',style:'bun',beard:'none',glasses:true,shirt:'#8a6a2f',bg:'#4a3a12'}},
     {id:'p10', room:'a5', kind:'agent', name:{ar:'EDITH',en:'EDITH'}, role:{ar:'وكيل الأقساط',en:'Installments Agent'}, workflowId:'', wfPending:true,
-      av:{skin:'#d9a97c',hair:'#241812',hairColor:'#241812',style:'long',beard:'none',glasses:true,shirt:'#2f5f5a',bg:'#173c38'}},
+      photo:'ag-edith-full.webp',face:'ag-edith-face.webp',av:{skin:'#d9a97c',hair:'#241812',hairColor:'#241812',style:'long',beard:'none',glasses:true,shirt:'#2f5f5a',bg:'#173c38'}},
     {id:'p11', room:'y1', rooms:['y1','y2','y3','y4','y5'], kind:'agent', name:{ar:'VISION',en:'VISION'}, role:{ar:'إدارة قناة اليوتيوب',en:'YouTube Channel Manager'}, workflowId:'', wfPending:true,
-      av:{skin:'#e0b48c',hair:'#1b2a3a',hairColor:'#1b2a3a',style:'short',beard:'none',glasses:true,shirt:'#3a5f8a',bg:'#1d3550'}}
+      photo:'ag-vision-full.webp',face:'ag-vision-face.webp',av:{skin:'#e0b48c',hair:'#1b2a3a',hairColor:'#1b2a3a',style:'short',beard:'none',glasses:true,shirt:'#3a5f8a',bg:'#1d3550'}}
   ]
 };
 let state = load();
